@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Bunny Stream playback settings.
+ * Bunny Stream player settings, in sections: the player, playback, captions, colours and the libraries.
  *
  * @package    smarturlplayer_bunny
  * @copyright  2026 Didactika.org
@@ -26,7 +26,16 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
     $component = 'smarturlplayer_bunny';
+    // The first heading lays out the page with the design system of Smart URL, when the installed version has it.
+    $heading = class_exists(\mod_smarturl\local\settings_heading::class)
+        ? \mod_smarturl\local\settings_heading::class : admin_setting_heading::class;
+    $apply = [\smarturlplayer_bunny\colours::class, 'apply_after_settings'];
 
+    $settings->add(new $heading(
+        $component . '/player',
+        get_string('player', $component),
+        get_string('player_desc', $component),
+    ));
     $settings->add(new admin_setting_configselect(
         $component . '/playerhost',
         get_string('playerhost', $component),
@@ -55,6 +64,11 @@ if ($ADMIN->fulltree) {
         ));
     }
 
+    $settings->add(new admin_setting_heading(
+        $component . '/captionsheading',
+        get_string('captionsheading', $component),
+        get_string('captionsheading_desc', $component),
+    ));
     $settings->add(new admin_setting_configselect(
         $component . '/captions',
         get_string('captions', $component),
@@ -72,18 +86,80 @@ if ($ADMIN->fulltree) {
         0,
     ));
 
+    $last = \smarturlplayer_bunny\colours::last();
+    $status = '';
+    if ($last !== null) {
+        $failed = array_filter($last['libraries'] ?? [], static fn($result) => $result !== true);
+        $status = html_writer::div(
+            get_string('colourslast', $component, (object)[
+                'time' => userdate((int)($last['time'] ?? 0)),
+                'state' => get_string('colours_' . $last['state'], $component, $last['colour']),
+            ]) . ($failed ? html_writer::alist(array_map(
+                static fn($library, $reason) => s($library . ': ' . $reason),
+                array_keys($failed),
+                $failed,
+            )) : ''),
+            'mt-2',
+        );
+    }
+    $send = html_writer::link(
+        new moodle_url('/mod/smarturl/media/player/bunny/colours.php', ['sesskey' => sesskey()]),
+        get_string('coloursapply', $component),
+        ['class' => 'btn btn-outline-secondary btn-sm mt-2'],
+    );
+    $settings->add(new admin_setting_heading(
+        $component . '/colours',
+        get_string('colours', $component),
+        get_string('colours_desc', $component) . $status . $send,
+    ));
+    $setting = new admin_setting_configcheckbox(
+        $component . '/themecolours',
+        get_string('themecolours', $component),
+        get_string('themecolours_desc', $component),
+        0,
+    );
+    $setting->set_updatedcallback($apply);
+    $settings->add($setting);
+    $setting = new admin_setting_configcolourpicker(
+        $component . '/keycolour',
+        get_string('keycolour', $component),
+        get_string('keycolour_desc', $component, \smarturlplayer_bunny\colours::colour()),
+        '',
+    );
+    $setting->set_updatedcallback($apply);
+    $settings->add($setting);
+    $setting = new admin_setting_configtext(
+        $component . '/colourlibraries',
+        get_string('colourlibraries', $component),
+        get_string('colourlibraries_desc', $component),
+        '',
+        PARAM_RAW_TRIMMED,
+    );
+    $setting->set_updatedcallback($apply);
+    $settings->add($setting);
+    $setting = new admin_setting_configpasswordunmask(
+        $component . '/apikey',
+        get_string('apikey', $component),
+        get_string('apikey_desc', $component),
+        '',
+    );
+    $setting->set_updatedcallback($apply);
+    $settings->add($setting);
+
     $settings->add(new admin_setting_heading(
         $component . '/libraries',
         get_string('libraries', $component),
-        '',
+        get_string('libraries_desc', $component),
     ));
-    $settings->add(new admin_setting_configtextarea(
+    $setting = new admin_setting_configtextarea(
         $component . '/pullzones',
         get_string('pullzones', $component),
         get_string('pullzones_desc', $component),
         '',
         PARAM_RAW_TRIMMED,
-    ));
+    );
+    $setting->set_updatedcallback($apply);
+    $settings->add($setting);
     $settings->add(new admin_setting_configpasswordunmask(
         $component . '/tokenkey',
         get_string('tokenkey', $component),
