@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template smarturlplayer_bunny/player_page
+
+    The page that holds the Bunny Stream player, with the code the site adds at the end of its head and of its body.
+
+    Context variables required for this template:
+    * lang - The language of the page.
+    * title - The accessible name of the player.
+    * src - The address of the Bunny Stream player.
+    * headcode - The code added at the end of the head, as the site wrote it.
+    * bodycode - The code added at the end of the body, as the site wrote it.
+
+    Example context (json):
+    {
+        "lang": "en",
+        "title": "Bunny Stream player",
+        "src": "https://player.mediadelivery.net/embed/100001/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+        "headcode": "",
+        "bodycode": ""
+    }
+}}
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>html,body{height:100%;margin:0;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style>
+{{{headcode}}}
+</head>
+<body>
+<iframe src="{{src}}" title="{{title}}" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+{{{bodycode}}}
+</body>
+</html>

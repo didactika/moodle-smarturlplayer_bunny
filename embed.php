@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Sends the colour of the player to the Bunny Stream libraries now, from the settings page.
+ * The page of the site that holds the Bunny Stream player, with the code the site adds at the end of its head and body.
  *
  * @package    smarturlplayer_bunny
  * @copyright  2026 Didactika.org
@@ -23,14 +23,26 @@
  */
 
 require(__DIR__ . '/../../../../../config.php');
-require_once($CFG->libdir . '/adminlib.php');
 
 require_login();
-require_capability('moodle/site:config', context_system::instance());
-require_sesskey();
 
-$result = \smarturlplayer_bunny\colours::apply(true);
-$back = new moodle_url('/admin/settings.php', ['section' => 'modsmarturl_smarturlplayer_bunny']);
-$type = $result['state'] === 'done' ? \core\output\notification::NOTIFY_SUCCESS : \core\output\notification::NOTIFY_WARNING;
+$src = required_param('src', PARAM_URL);
+if (!\smarturlplayer_bunny\player::is_embed_url($src)) {
+    throw new moodle_exception('invalidurl');
+}
 
-redirect($back, get_string('colours_' . $result['state'], 'smarturlplayer_bunny', $result['colour']), null, $type);
+$PAGE->set_context(context_system::instance());
+$PAGE->set_url(new moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $src]));
+
+if (empty($CFG->allowframembedding)) {
+    @header('X-Frame-Options: SAMEORIGIN');
+}
+
+$config = get_config('smarturlplayer_bunny');
+echo $OUTPUT->render_from_template('smarturlplayer_bunny/player_page', [
+    'lang' => current_language(),
+    'title' => get_string('pluginname', 'smarturlplayer_bunny'),
+    'src' => $src,
+    'headcode' => (string)($config->headcode ?? ''),
+    'bodycode' => (string)($config->bodycode ?? ''),
+]);

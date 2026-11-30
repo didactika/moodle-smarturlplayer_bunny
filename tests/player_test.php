@@ -51,11 +51,11 @@ final class player_test extends \advanced_testcase {
         $player = new player();
 
         $links = [
-            'https://iframe.mediadelivery.net/embed/415697/' . self::VIDEO . '?t=90',
-            'https://player.mediadelivery.net/play/415697/' . self::VIDEO . '?t=90',
-            'https://video.bunnycdn.com/play/415697/' . strtoupper(self::VIDEO) . '?t=90',
+            'https://iframe.mediadelivery.net/embed/100001/' . self::VIDEO . '?t=90',
+            'https://player.mediadelivery.net/play/100001/' . self::VIDEO . '?t=90',
+            'https://video.bunnycdn.com/play/100001/' . strtoupper(self::VIDEO) . '?t=90',
         ];
-        $embed = 'https://player.mediadelivery.net/embed/415697/' . self::VIDEO . '?';
+        $embed = 'https://player.mediadelivery.net/embed/100001/' . self::VIDEO . '?';
         foreach ($links as $url) {
             $target = $player->describe($url);
             $this->assertNotNull($target, $url);
@@ -72,15 +72,15 @@ final class player_test extends \advanced_testcase {
      */
     public function test_cdn_links_need_their_library(): void {
         $this->resetAfterTest();
-        $url = 'https://vz-84c630ac-1e6.b-cdn.net/' . self::VIDEO . '/play_720p.mp4';
+        $url = 'https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/play_720p.mp4';
         $this->assertNull((new player())->describe($url));
 
-        set_config('pullzones', "vz-84c630ac-1e6.b-cdn.net = 415697\nnot a line", 'smarturlplayer_bunny');
+        set_config('pullzones', "vz-0a1b2c3d-4e5.b-cdn.net = 100001\nnot a line", 'smarturlplayer_bunny');
         $target = (new player())->describe($url);
 
-        $this->assertStringStartsWith('https://player.mediadelivery.net/embed/415697/' . self::VIDEO, $target['embedurl']);
-        $this->assertSame('https://vz-84c630ac-1e6.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg', $target['poster']);
-        $embed = (new player())->describe('https://iframe.mediadelivery.net/embed/415697/' . self::VIDEO);
+        $this->assertStringStartsWith('https://player.mediadelivery.net/embed/100001/' . self::VIDEO, $target['embedurl']);
+        $this->assertSame('https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg', $target['poster']);
+        $embed = (new player())->describe('https://iframe.mediadelivery.net/embed/100001/' . self::VIDEO);
         $this->assertSame($target['poster'], $embed['poster']);
     }
 
@@ -98,10 +98,10 @@ final class player_test extends \advanced_testcase {
             set_config($name, $value, 'smarturlplayer_bunny');
         }
 
-        $target = (new player())->describe('https://player.mediadelivery.net/embed/415697/' . self::VIDEO);
+        $target = (new player())->describe('https://player.mediadelivery.net/embed/100001/' . self::VIDEO);
         $query = self::query($target);
 
-        $this->assertStringStartsWith('https://iframe.mediadelivery.net/embed/415697/', $target['embedurl']);
+        $this->assertStringStartsWith('https://iframe.mediadelivery.net/embed/100001/', $target['embedurl']);
         $this->assertSame([
             'autoplay' => 'true', 'muted' => 'true', 'loop' => 'false', 'preload' => 'false', 'responsive' => 'true',
             'playsinline' => 'true', 'chromecast' => 'false', 'showSpeed' => 'true', 'rememberPosition' => 'true',
@@ -118,7 +118,7 @@ final class player_test extends \advanced_testcase {
         set_config('tokenlifetime', 600, 'smarturlplayer_bunny');
 
         $before = time();
-        $query = self::query((new player())->describe('https://player.mediadelivery.net/embed/415697/' . self::VIDEO));
+        $query = self::query((new player())->describe('https://player.mediadelivery.net/embed/100001/' . self::VIDEO));
 
         $this->assertGreaterThanOrEqual($before + 600, (int)$query['expires']);
         $this->assertLessThanOrEqual(time() + 600, (int)$query['expires']);
@@ -133,7 +133,38 @@ final class player_test extends \advanced_testcase {
         $player = new player();
 
         $this->assertNull($player->describe('https://example.org/video.mp4'));
-        $this->assertNull($player->describe('https://player.mediadelivery.net/embed/415697/not-a-video'));
+        $this->assertNull($player->describe('https://player.mediadelivery.net/embed/100001/not-a-video'));
         $this->assertNull($player->describe('https://youtu.be/dQw4w9WgXcQ'));
+    }
+
+    /**
+     * With code for the page of the player, the player is shown inside that page of the site; with none, directly.
+     */
+    public function test_page_of_the_player(): void {
+        $this->resetAfterTest();
+        $link = 'https://player.mediadelivery.net/embed/100001/' . self::VIDEO;
+        $direct = (new player())->describe($link)['embedurl'];
+        $this->assertStringStartsWith($link, $direct);
+
+        set_config('bodycode', '<script>window.ready = true;</script>', 'smarturlplayer_bunny');
+        $page = (new player())->describe($link)['embedurl'];
+        parse_str((string)parse_url($page, PHP_URL_QUERY), $query);
+
+        $this->assertStringStartsWith((new \moodle_url('/mod/smarturl/media/player/bunny/embed.php'))->out(false), $page);
+        $this->assertStringStartsWith($link, $query['src']);
+        $this->assertTrue(player::is_embed_url($query['src']));
+    }
+
+    /**
+     * The page of the player only holds the embed address of a video of Bunny Stream.
+     */
+    public function test_page_holds_only_bunny_players(): void {
+        $this->assertTrue(player::is_embed_url('https://iframe.mediadelivery.net/embed/100001/' . self::VIDEO . '?t=30'));
+        $this->assertFalse(player::is_embed_url('http://player.mediadelivery.net/embed/100001/' . self::VIDEO));
+        $this->assertFalse(player::is_embed_url('https://example.org/embed/100001/' . self::VIDEO));
+        $this->assertFalse(player::is_embed_url('https://player.mediadelivery.net.example.org/embed/100001/' . self::VIDEO));
+        $this->assertFalse(player::is_embed_url('https://player.mediadelivery.net/play/100001/' . self::VIDEO));
+        $this->assertFalse(player::is_embed_url('https://player.mediadelivery.net/embed/100001/not-a-video'));
+        $this->assertFalse(player::is_embed_url('javascript:alert(1)'));
     }
 }
