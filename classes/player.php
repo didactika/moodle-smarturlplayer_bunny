@@ -24,7 +24,8 @@ use mod_smarturl\local\url\player as player_contract;
  * Recognises the embed and play links of Bunny Stream (`player.mediadelivery.net`, `iframe.mediadelivery.net`,
  * `video.bunnycdn.com`) and the links of the CDN of a video library (`<pull zone>.b-cdn.net/<video>/...`) whose library
  * the site names, and embeds the video with the options of the site, signing the address when the library asks for
- * embed view token authentication.
+ * embed view token authentication. When the site adds code to the page of the player, the player is shown inside a
+ * page of the site that carries that code.
  *
  * @package    smarturlplayer_bunny
  * @copyright  2026 Didactika.org
@@ -68,7 +69,7 @@ final class player implements player_contract {
         return [
             'kind' => 'frame',
             'url' => $url,
-            'embedurl' => self::embed_url($video['library'], $video['video'], $video['start']),
+            'embedurl' => self::page_url(self::embed_url($video['library'], $video['video'], $video['start'])),
             'host' => (string)parse_url($url, PHP_URL_HOST),
             'poster' => self::poster($video['library'], $video['video'], $video['pullzone']),
             'playable' => true,
@@ -138,6 +139,36 @@ final class player implements player_contract {
         }
 
         return (new \moodle_url('https://' . $host . '/embed/' . $library . '/' . $video, $params))->out(false);
+    }
+
+    /**
+     * The address that shows a player: the page of the site that holds it when the site adds code to that page, else
+     * the player itself.
+     *
+     * @param string $embedurl The address of the player.
+     * @return string
+     */
+    public static function page_url(string $embedurl): string {
+        $config = get_config('smarturlplayer_bunny');
+        if (trim((string)($config->headcode ?? '')) === '' && trim((string)($config->bodycode ?? '')) === '') {
+            return $embedurl;
+        }
+        return (new \moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $embedurl]))->out(false);
+    }
+
+    /**
+     * Whether an address is the embed address of a video in the Bunny Stream player, the only one the page of the
+     * player holds.
+     *
+     * @param string $url The address.
+     * @return bool
+     */
+    public static function is_embed_url(string $url): bool {
+        $parts = parse_url($url);
+        return ($parts['scheme'] ?? '') === 'https'
+            && in_array(strtolower($parts['host'] ?? ''), self::PLAYER_HOSTS, true)
+            && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['port']) && !isset($parts['fragment'])
+            && (bool)preg_match('~^/embed/\d+/' . self::GUID . '$~iD', $parts['path'] ?? '');
     }
 
     /**
