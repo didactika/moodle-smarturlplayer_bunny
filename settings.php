@@ -26,11 +26,8 @@ defined('MOODLE_INTERNAL') || die();
 
 if ($ADMIN->fulltree) {
     $component = 'smarturlplayer_bunny';
-    // The first heading lays out the page with the design system of Smart URL, when the installed version has it.
-    $heading = class_exists(\mod_smarturl\local\settings_heading::class)
-        ? \mod_smarturl\local\settings_heading::class : admin_setting_heading::class;
 
-    $settings->add(new $heading(
+    $settings->add(new admin_setting_heading(
         $component . '/player',
         get_string('player', $component),
         get_string('player_desc', $component),
