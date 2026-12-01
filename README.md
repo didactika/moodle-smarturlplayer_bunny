@@ -73,7 +73,7 @@ site, `/mod/smarturl/media/player/bunny/embed.php`, that carries that code at th
 [player.js](https://github.com/embedly/player.js) messages Bunny Stream supports. With both fields empty the player is
 embedded directly, as before.
 
-The page asks the person to be signed in and only holds the embed address of a video of Bunny Stream
+The page asks the person to be signed in, only opens from a page of the site they were shown (its address carries their session key) and only holds the embed address of a video of Bunny Stream
 (`https://player.mediadelivery.net/embed/<library>/<video>` or `iframe.mediadelivery.net`), already signed when the
 library uses token authentication. The code is written by the administrators of the site and goes out as it is, like the
 additional HTML of Moodle.

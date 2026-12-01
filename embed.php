@@ -25,6 +25,8 @@
 require(__DIR__ . '/../../../../../config.php');
 
 require_login();
+// The page is only opened from a page of this site the person was shown: its address carries their session key.
+require_sesskey();
 
 $src = required_param('src', PARAM_URL);
 if (!\smarturlplayer_bunny\player::is_embed_url($src)) {
