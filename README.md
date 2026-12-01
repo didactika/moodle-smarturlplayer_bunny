@@ -38,14 +38,20 @@ option can be left to the player settings of the video library in Bunny, or set 
 | Start muted | `muted` | As the library says |
 | Play in a loop | `loop` | As the library says |
 | Preload | `preload` | As the library says |
-| Fill the space of the page | `responsive` | As the library says |
 | Play inside the page on mobile devices | `playsinline` | As the library says |
 | Chromecast | `chromecast` | As the library says |
 | Playback speed control | `showSpeed` | As the library says |
 | Remember the position | `rememberPosition` | As the library says |
 | Compact controls | `compactControls` | As the library says |
-| Captions shown by default | `captions` (a language, or the one of the person viewing) | None |
-| Turn the captions on when the video starts | `captions=<language>-auto` | No |
+| Heatmap | `showHeatmap` | As the library says |
+| Remember the settings of the person | `rememberSettings` | As the library says |
+| Limit the quality to the size of the player | `levelCap` | As the library says |
+| Hide AirPlay | `disableAirPlay` | As the library says |
+| Keep the player on iPhone | `disableIosPlayer` | As the library says |
+| Captions turned on at the start | `captions` (a language, or the one of the person viewing) | None |
+| Use the automatic captions | `captions=<language>-auto` | No |
+| Language of the player | `lang` (a language, or the one of the person viewing) | As the library says |
+| Native playback | `nativeHls` (`off`, `auto`, `safari`) | As the library says |
 | Pull zones of the libraries | `<host> = <library id>`, one per line | None |
 | Token authentication key | signs `token` and `expires` | None |
 | Validity of a signed address | `expires` | 1 hour |
