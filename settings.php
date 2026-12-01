@@ -81,6 +81,29 @@ if ($ADMIN->fulltree) {
         get_string('captionsauto_desc', $component),
         0,
     ));
+    $settings->add(new admin_setting_configselect(
+        $component . '/interfacelanguage',
+        get_string('interfacelanguage', $component),
+        get_string('interfacelanguage_desc', $component),
+        '',
+        [
+            '' => get_string('librarydefault', $component),
+            \smarturlplayer_bunny\player::LANGUAGE_OF_VIEWER => get_string('languageviewer', $component),
+        ] + get_string_manager()->get_list_of_languages(),
+    ));
+    $settings->add(new admin_setting_configselect(
+        $component . '/nativehls',
+        get_string('nativehls', $component),
+        get_string('nativehls_desc', $component),
+        '',
+        ['' => get_string('librarydefault', $component)] + array_combine(
+            \smarturlplayer_bunny\player::NATIVE_HLS,
+            array_map(
+                fn(string $mode): string => get_string('nativehls' . $mode, $component),
+                \smarturlplayer_bunny\player::NATIVE_HLS,
+            ),
+        ),
+    ));
 
     $settings->add(new admin_setting_heading(
         $component . '/libraries',

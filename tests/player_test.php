@@ -90,9 +90,11 @@ final class player_test extends \advanced_testcase {
     public function test_every_setting_reaches_the_embed(): void {
         $this->resetAfterTest();
         $config = [
-            'autoplay' => 'on', 'muted' => 'on', 'loop' => 'off', 'preload' => 'off', 'responsive' => 'on',
-            'playsinline' => 'on', 'chromecast' => 'off', 'showspeed' => 'on', 'rememberposition' => 'on',
-            'playerhost' => 'iframe.mediadelivery.net', 'captions' => player::LANGUAGE_OF_VIEWER, 'captionsauto' => 1,
+            'autoplay' => 'on', 'muted' => 'on', 'loop' => 'off', 'preload' => 'off', 'playsinline' => 'on',
+            'chromecast' => 'off', 'showspeed' => 'on', 'rememberposition' => 'on', 'compactcontrols' => 'off',
+            'showheatmap' => 'on', 'remembersettings' => 'off', 'levelcap' => 'on', 'disableairplay' => 'on',
+            'disableiosplayer' => 'off', 'playerhost' => 'iframe.mediadelivery.net',
+            'captions' => player::LANGUAGE_OF_VIEWER, 'captionsauto' => 1, 'interfacelanguage' => 'es', 'nativehls' => 'safari',
         ];
         foreach ($config as $name => $value) {
             set_config($name, $value, 'smarturlplayer_bunny');
@@ -103,9 +105,10 @@ final class player_test extends \advanced_testcase {
 
         $this->assertStringStartsWith('https://iframe.mediadelivery.net/embed/100001/', $target['embedurl']);
         $this->assertSame([
-            'autoplay' => 'true', 'muted' => 'true', 'loop' => 'false', 'preload' => 'false', 'responsive' => 'true',
-            'playsinline' => 'true', 'chromecast' => 'false', 'showSpeed' => 'true', 'rememberPosition' => 'true',
-            'captions' => 'en-auto',
+            'autoplay' => 'true', 'muted' => 'true', 'loop' => 'false', 'preload' => 'false', 'playsinline' => 'true',
+            'chromecast' => 'false', 'showSpeed' => 'true', 'rememberPosition' => 'true', 'compactControls' => 'false',
+            'showHeatmap' => 'true', 'rememberSettings' => 'false', 'levelCap' => 'true', 'disableAirPlay' => 'true',
+            'disableIosPlayer' => 'false', 'captions' => 'en-auto', 'lang' => 'es', 'nativeHls' => 'safari',
         ], $query);
     }
 

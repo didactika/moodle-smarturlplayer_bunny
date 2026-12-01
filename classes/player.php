@@ -41,13 +41,20 @@ final class player implements player_contract {
         'muted' => 'muted',
         'loop' => 'loop',
         'preload' => 'preload',
-        'responsive' => 'responsive',
         'playsinline' => 'playsinline',
         'chromecast' => 'chromecast',
         'showspeed' => 'showSpeed',
         'rememberposition' => 'rememberPosition',
         'compactcontrols' => 'compactControls',
+        'showheatmap' => 'showHeatmap',
+        'remembersettings' => 'rememberSettings',
+        'levelcap' => 'levelCap',
+        'disableairplay' => 'disableAirPlay',
+        'disableiosplayer' => 'disableIosPlayer',
     ];
+
+    /** @var string[] How the browser may play the video itself (nativeHls). */
+    public const NATIVE_HLS = ['off', 'auto', 'safari'];
 
     /** @var string The value of a language setting that takes the language of the person viewing. */
     public const LANGUAGE_OF_VIEWER = 'viewer';
@@ -131,6 +138,12 @@ final class player implements player_contract {
         }
         if ($captions = self::language($config->captions ?? '')) {
             $params['captions'] = $captions . (empty($config->captionsauto) ? '' : '-auto');
+        }
+        if ($interface = self::language($config->interfacelanguage ?? '')) {
+            $params['lang'] = $interface;
+        }
+        if (in_array($config->nativehls ?? '', self::NATIVE_HLS, true)) {
+            $params['nativeHls'] = $config->nativehls;
         }
         if (!empty($config->tokenkey)) {
             $expires = time() + max(60, (int)($config->tokenlifetime ?? HOURSECS));
