@@ -30,7 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 final class player_test extends \advanced_testcase {
     /** @var string A video of the test library. */
-    private const VIDEO = '02cdbbc9-17b9-4c2f-86cd-8049bc7477ce';
+    private const VIDEO = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
     /**
      * The parameters of the embed URL of a target.
