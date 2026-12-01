@@ -166,7 +166,8 @@ final class player implements player_contract {
         if (trim((string)($config->headcode ?? '')) === '' && trim((string)($config->bodycode ?? '')) === '') {
             return $embedurl;
         }
-        return (new \moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $embedurl]))->out(false);
+        $page = new \moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $embedurl, 'sesskey' => sesskey()]);
+        return $page->out(false);
     }
 
     /**

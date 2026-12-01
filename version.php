@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'smarturlplayer_bunny';
-$plugin->version = 2026113003;
+$plugin->version = 2026113004;
 $plugin->requires = 2026100500;
 $plugin->maturity = MATURITY_STABLE;
 $plugin->supported = [503, 503];

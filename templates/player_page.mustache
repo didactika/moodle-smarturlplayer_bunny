@@ -36,16 +36,15 @@
     }
 }}
 <!DOCTYPE html>
-<html lang="{{lang}}">
+<html lang="{{lang}}" style="height: 100%;">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
-<style>html,body{height:100%;margin:0;overflow:hidden}iframe{display:block;width:100%;height:100%;border:0}</style>
 {{{headcode}}}
 </head>
-<body>
-<iframe src="{{src}}" title="{{title}}" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<body style="height: 100%; margin: 0; overflow: hidden;">
+<iframe src="{{src}}" title="{{title}}" style="display: block; width: 100%; height: 100%; border: 0;" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
 {{{bodycode}}}
 </body>
 </html>
