@@ -62,6 +62,9 @@ final class player implements player_contract {
     /** @var string The value of a language setting that takes the language of the person viewing. */
     public const LANGUAGE_OF_VIEWER = 'viewer';
 
+    /** @var string A tidy line of the pull zones of the site: the host of a pull zone and the id of its library. */
+    public const PULL_ZONE_LINE = '/^([a-z0-9.-]+) = (\d+)$/D';
+
     /** @var string A video id of Bunny Stream. */
     private const GUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 
@@ -195,11 +198,94 @@ final class player implements player_contract {
      * @param string $library The video library.
      * @param string $video The video.
      * @param string|null $pullzone The pull zone the link named, if any.
-     * @return string|null Null when the site names no pull zone for the library.
+     * @return string|null Null when the pull zone of the library is not known.
      */
     public static function poster(string $library, string $video, ?string $pullzone): ?string {
-        $pullzone ??= array_search($library, self::pull_zones(), true) ?: null;
+        $pullzone ??= self::pull_zone_of($library, $video);
         return $pullzone ? 'https://' . $pullzone . '/' . $video . '/thumbnail.jpg' : null;
+    }
+
+    /**
+     * The pull zone of a library: the one the site names for it, else the one its player shows, found once and kept.
+     *
+     * A library whose pull zone cannot be found, for example because its player asks for a token, is looked for again
+     * a day later at the earliest.
+     *
+     * @param string $library The video library.
+     * @param string $video A video of the library, to ask its player.
+     * @return string|null The host of the pull zone, or null when it is not known.
+     */
+    public static function pull_zone_of(string $library, string $video): ?string {
+        $named = array_search($library, self::pull_zones(), true);
+        if ($named !== false) {
+            return $named;
+        }
+        if (!get_config('smarturlplayer_bunny', 'discoverpullzones')) {
+            return null;
+        }
+        $libraries = self::looked_for();
+        $known = $libraries[$library] ?? null;
+        if (is_array($known) && ($known['host'] !== '' || $known['retry'] > time())) {
+            return $known['host'] ?: null;
+        }
+        $host = self::find_pull_zone($library, $video);
+        // Read again just before writing, so a library another request found meanwhile is kept.
+        $libraries = self::looked_for();
+        $libraries[$library] = ['host' => (string)$host, 'retry' => time() + DAYSECS];
+        \cache::make('smarturlplayer_bunny', 'pullzones')->set('libraries', $libraries);
+        return $host;
+    }
+
+    /**
+     * The pull zones the site found and keeps in its cache, of the libraries it does not name, for the settings page.
+     *
+     * @return array<string, string> Hosts, by library id.
+     */
+    public static function found_pull_zones(): array {
+        $named = self::pull_zones();
+        $found = [];
+        foreach (self::looked_for() as $library => $known) {
+            if ($known['host'] !== '' && !in_array((string)$library, $named, true)) {
+                $found[(string)$library] = $known['host'];
+            }
+        }
+        ksort($found);
+        return $found;
+    }
+
+    /**
+     * The libraries the site looked for, kept together in one entry of the cache so they can be listed.
+     *
+     * @return array<string, array{host: string, retry: int}> What was found for each library id, an empty host when
+     *     nothing was, and when it can be looked for again.
+     */
+    private static function looked_for(): array {
+        $libraries = \cache::make('smarturlplayer_bunny', 'pullzones')->get('libraries');
+        return is_array($libraries) ? $libraries : [];
+    }
+
+    /**
+     * Asks the Bunny Stream player of a video for the pull zone of its library, which it names in the address of the
+     * thumbnail of the video it shows to the sites that link it.
+     *
+     * @param string $library The video library.
+     * @param string $video The video.
+     * @return string|null The host of the pull zone, or null when the player does not show it.
+     */
+    private static function find_pull_zone(string $library, string $video): ?string {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+
+        $curl = new \curl();
+        $page = $curl->get('https://' . self::PLAYER_HOSTS[0] . '/embed/' . $library . '/' . $video, [], [
+            'CURLOPT_CONNECTTIMEOUT' => 2,
+            'CURLOPT_TIMEOUT' => 3,
+        ]);
+        if ($curl->get_errno() || (int)($curl->get_info()['http_code'] ?? 0) !== 200) {
+            return null;
+        }
+        $thumbnail = '~https://([a-z0-9-]+\\.b-cdn\\.net)/' . preg_quote($video, '~') . '/~i';
+        return preg_match($thumbnail, (string)$page, $parts) ? strtolower($parts[1]) : null;
     }
 
     /**
@@ -209,12 +295,28 @@ final class player implements player_contract {
      */
     public static function pull_zones(): array {
         $zones = [];
-        foreach (preg_split('/\R/', (string)get_config('smarturlplayer_bunny', 'pullzones')) as $line) {
-            if (preg_match('/^\s*([a-z0-9.-]+)\s*=\s*(\d+)\s*$/i', $line, $parts)) {
-                $zones[strtolower($parts[1])] = $parts[2];
+        $lines = preg_split('/\R/u', (string)get_config('smarturlplayer_bunny', 'pullzones'));
+        foreach ($lines as $line) {
+            if (preg_match(self::PULL_ZONE_LINE, self::tidy_pull_zone_line($line), $parts)) {
+                $zones[$parts[1]] = $parts[2];
             }
         }
         return $zones;
+    }
+
+    /**
+     * A line of the pull zones of the site as `<host> = <library id>` when it names both, with the spaces at its ends and
+     * around the equals sign, its non-breaking spaces, and the scheme and closing slash of the host taken away.
+     *
+     * @param string $line A line of the setting.
+     * @return string The tidy line, the line with its spaces taken away when it names no pull zone, or empty.
+     */
+    public static function tidy_pull_zone_line(string $line): string {
+        $line = trim((string)preg_replace('/[\s\x{00A0}\x{2007}\x{202F}\x{200B}\x{FEFF}]+/u', ' ', $line));
+        if (preg_match('~^(?:https?://)?([a-z0-9.-]+)/? ?= ?(\d+)$~iD', $line, $parts)) {
+            return strtolower($parts[1]) . ' = ' . $parts[2];
+        }
+        return $line;
     }
 
     /**

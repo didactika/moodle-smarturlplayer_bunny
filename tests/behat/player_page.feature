@@ -5,7 +5,10 @@ Feature: The page of the Bunny Stream player
   I can have the player shown inside a page of the site that carries that code
 
   Background:
-    Given the following "courses" exist:
+    Given the following config values are set as admin:
+      | config            | value | plugin               |
+      | discoverpullzones | 0     | smarturlplayer_bunny |
+    And the following "courses" exist:
       | fullname     | shortname |
       | Video course | VIDEO     |
     And the following "activities" exist:
