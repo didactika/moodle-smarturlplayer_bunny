@@ -26,25 +26,16 @@ require(__DIR__ . '/../../../../../config.php');
 
 require_login();
 // The page is only opened from a page of this site the person was shown: its address carries their session key.
-require_sesskey();
-
-$src = required_param('src', PARAM_URL);
-if (!\smarturlplayer_bunny\player::is_embed_url($src)) {
-    throw new moodle_exception('invalidurl');
-}
+$page = \smarturlplayer_bunny\output\player_page::from_request(
+    required_param('src', PARAM_URL),
+    optional_param('sesskey', '', PARAM_RAW),
+);
 
 $PAGE->set_context(context_system::instance());
-$PAGE->set_url(new moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $src]));
+$PAGE->set_url(new moodle_url('/mod/smarturl/media/player/bunny/embed.php', ['src' => $page->get_src()]));
 
 if (empty($CFG->allowframembedding)) {
     @header('X-Frame-Options: SAMEORIGIN');
 }
 
-$config = get_config('smarturlplayer_bunny');
-echo $OUTPUT->render_from_template('smarturlplayer_bunny/player_page', [
-    'lang' => current_language(),
-    'title' => get_string('pluginname', 'smarturlplayer_bunny'),
-    'src' => $src,
-    'headcode' => (string)($config->headcode ?? ''),
-    'bodycode' => (string)($config->bodycode ?? ''),
-]);
+echo $OUTPUT->render($page);
