@@ -33,6 +33,26 @@ final class player_test extends \advanced_testcase {
     private const VIDEO = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
     /**
+     * The tests ask no player of Bunny for a pull zone unless they say what it answers.
+     */
+    protected function setUp(): void {
+        parent::setUp();
+        $this->resetAfterTest();
+        set_config('discoverpullzones', 0, 'smarturlplayer_bunny');
+    }
+
+    /**
+     * Checks that no player was asked: the answer left for one is still there. Takes it, so no later test gets it.
+     *
+     * @param string $answer The answer left for a player.
+     */
+    private function assert_not_asked(string $answer): void {
+        global $CFG;
+        require_once($CFG->libdir . '/filelib.php');
+        $this->assertSame($answer, (new \curl())->get('https://player.mediadelivery.net/'));
+    }
+
+    /**
      * The parameters of the embed URL of a target.
      *
      * @param array $target The target.
@@ -64,6 +84,7 @@ final class player_test extends \advanced_testcase {
             $this->assertStringStartsWith($embed, $target['embedurl']);
             $this->assertSame(['t' => '90'], self::query($target), $url);
             $this->assertNull($target['poster']);
+            $this->assertContains('encrypted-media', $target['allow'], 'A library with DRM needs it to play.');
         }
     }
 
@@ -82,6 +103,76 @@ final class player_test extends \advanced_testcase {
         $this->assertSame('https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg', $target['poster']);
         $embed = (new player())->describe('https://iframe.mediadelivery.net/embed/100001/' . self::VIDEO);
         $this->assertSame($target['poster'], $embed['poster']);
+    }
+
+    /**
+     * The pull zone of a library the site does not name is found once in the player of a video, and kept.
+     */
+    public function test_finds_the_pull_zone_of_a_library(): void {
+        set_config('discoverpullzones', 1, 'smarturlplayer_bunny');
+        $link = 'https://player.mediadelivery.net/play/100001/' . self::VIDEO;
+        $thumbnail = 'https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg';
+        \curl::mock_response('<meta property="og:image" content="' . $thumbnail . '">');
+
+        $this->assertSame($thumbnail, (new player())->describe($link)['poster']);
+
+        // Kept: another video of the library does not ask again, whatever a player would answer now.
+        $answer = '<meta property="og:image" content="https://vz-ffffffff-fff.b-cdn.net/x/thumbnail.jpg">';
+        \curl::mock_response($answer);
+        $other = '0f0e0d0c-0b0a-4908-8706-050403020100';
+        $this->assertSame(
+            'https://vz-0a1b2c3d-4e5.b-cdn.net/' . $other . '/thumbnail.jpg',
+            (new player())->describe('https://player.mediadelivery.net/embed/100001/' . $other)['poster'],
+        );
+        $this->assert_not_asked($answer);
+    }
+
+    /**
+     * A library whose player does not show its pull zone has no thumbnail, and is not asked again for a day.
+     */
+    public function test_a_pull_zone_not_found_waits_a_day(): void {
+        set_config('discoverpullzones', 1, 'smarturlplayer_bunny');
+        $link = 'https://player.mediadelivery.net/embed/100001/' . self::VIDEO;
+        $thumbnail = 'https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg';
+        \curl::mock_response('<html><title>Forbidden</title></html>');
+        $this->assertNull((new player())->describe($link)['poster']);
+
+        \curl::mock_response('<meta property="og:image" content="' . $thumbnail . '">');
+        $this->assertNull((new player())->describe($link)['poster']);
+
+        \cache::make('smarturlplayer_bunny', 'pullzones')->set('libraries', ['100001' => ['host' => '', 'retry' => time() - 1]]);
+        $this->assertSame($thumbnail, (new player())->describe($link)['poster']);
+    }
+
+    /**
+     * The settings page lists the pull zones found, but not the libraries the site names or whose pull zone was not found.
+     */
+    public function test_lists_the_pull_zones_found(): void {
+        set_config('discoverpullzones', 1, 'smarturlplayer_bunny');
+        \cache::make('smarturlplayer_bunny', 'pullzones')->set('libraries', [
+            '826050' => ['host' => 'vz-1d5bfcf7-e54.b-cdn.net', 'retry' => 0],
+            '100001' => ['host' => 'vz-0a1b2c3d-4e5.b-cdn.net', 'retry' => 0],
+            '100002' => ['host' => '', 'retry' => time() + DAYSECS],
+        ]);
+        set_config('pullzones', 'vz-0a1b2c3d-4e5.b-cdn.net = 100001', 'smarturlplayer_bunny');
+
+        $this->assertSame(['826050' => 'vz-1d5bfcf7-e54.b-cdn.net'], player::found_pull_zones());
+    }
+
+    /**
+     * A pull zone the site names is used without asking, and nothing is asked when finding them is off.
+     */
+    public function test_named_pull_zones_and_no_finding(): void {
+        set_config('discoverpullzones', 1, 'smarturlplayer_bunny');
+        set_config('pullzones', 'vz-0a1b2c3d-4e5.b-cdn.net = 100001', 'smarturlplayer_bunny');
+        $answer = '<meta property="og:image" content="https://vz-ffffffff-fff.b-cdn.net/x/thumbnail.jpg">';
+        \curl::mock_response($answer);
+        $named = (new player())->describe('https://player.mediadelivery.net/embed/100001/' . self::VIDEO)['poster'];
+        $this->assertSame('https://vz-0a1b2c3d-4e5.b-cdn.net/' . self::VIDEO . '/thumbnail.jpg', $named);
+
+        set_config('discoverpullzones', 0, 'smarturlplayer_bunny');
+        $this->assertNull((new player())->describe('https://player.mediadelivery.net/embed/100002/' . self::VIDEO)['poster']);
+        $this->assert_not_asked($answer);
     }
 
     /**

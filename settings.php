@@ -110,12 +110,25 @@ if ($ADMIN->fulltree) {
         get_string('libraries', $component),
         get_string('libraries_desc', $component),
     ));
-    $settings->add(new admin_setting_configtextarea(
+    $settings->add(new admin_setting_configcheckbox(
+        $component . '/discoverpullzones',
+        get_string('discoverpullzones', $component),
+        get_string('discoverpullzones_desc', $component),
+        1,
+    ));
+    // The pull zones the site found are listed under the field, ready to be copied into it to keep them.
+    $found = [];
+    foreach (\smarturlplayer_bunny\player::found_pull_zones() as $library => $host) {
+        $found[] = $host . ' = ' . $library;
+    }
+    $settings->add(new \smarturlplayer_bunny\admin\pullzones_setting(
         $component . '/pullzones',
         get_string('pullzones', $component),
-        get_string('pullzones_desc', $component),
-        '',
-        PARAM_RAW_TRIMMED,
+        get_string('pullzones_desc', $component) . ($found ? html_writer::div(
+            get_string('pullzonesfound', $component) . html_writer::tag('pre', s(implode("\n", $found)), ['class' => 'mb-0']),
+            'mt-2',
+            ['data-region' => 'pullzones-found'],
+        ) : ''),
     ));
     $settings->add(new admin_setting_configpasswordunmask(
         $component . '/tokenkey',
