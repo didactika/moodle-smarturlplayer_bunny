@@ -230,7 +230,9 @@ jobs:
           set -euo pipefail
           parent_ref=main
           initial_ref=feat/smarturl-resource-experience
-          if [ "$MOODLE_BRANCH" = MOODLE_405_STABLE ]; then
+          # Smart URL has two lines: MOODLE_405_STABLE for Moodle 4.5 to 5.2, and main for Moodle 5.3 on.
+          moodle_version=${MOODLE_BRANCH//[!0-9]/}
+          if [ "$moodle_version" -lt 503 ]; then
             parent_ref=MOODLE_405_STABLE
             initial_ref=feat/smarturl-resource-experience-405
           fi
