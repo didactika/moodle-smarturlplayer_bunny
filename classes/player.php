@@ -53,6 +53,9 @@ final class player implements player_contract {
         'disableiosplayer' => 'disableIosPlayer',
     ];
 
+    /** @var string[] The browser features the player needs from the frame that holds it, as Bunny embeds it. */
+    public const FRAME_FEATURES = ['autoplay', 'fullscreen', 'encrypted-media', 'picture-in-picture', 'accelerometer', 'gyroscope'];
+
     /** @var string[] How the browser may play the video itself (nativeHls). */
     public const NATIVE_HLS = ['off', 'auto', 'safari'];
 
@@ -81,6 +84,7 @@ final class player implements player_contract {
             'poster' => self::poster($video['library'], $video['video'], $video['pullzone']),
             'playable' => true,
             'markup' => '',
+            'allow' => self::FRAME_FEATURES,
         ];
     }
 

@@ -64,6 +64,7 @@ final class player_test extends \advanced_testcase {
             $this->assertStringStartsWith($embed, $target['embedurl']);
             $this->assertSame(['t' => '90'], self::query($target), $url);
             $this->assertNull($target['poster']);
+            $this->assertContains('encrypted-media', $target['allow'], 'A library with DRM needs it to play.');
         }
     }
 
