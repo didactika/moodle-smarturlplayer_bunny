@@ -23,13 +23,13 @@ Bunny Stream player (**smarturlplayer_bunny**) is a player extension of [Smart U
 - **The start time of the link is kept**: `t=90`, `t=1m30s` or `t=00:01:30`.
 - **Every option of the player, once for the site**: each playback option is left to the settings of the video library in Bunny, or set to yes or no for every video.
 - **Captions and language**: the captions the player turns on at the start and the language of its menus, fixed or the one of the person viewing.
-- **Thumbnails**: with the pull zone of a library named, every video of that library shows its thumbnail as the cover of the activity.
+- **Thumbnails**: every video shows its thumbnail as the cover of the activity. The site finds the pull zone of each library once, from the Bunny Stream player, and keeps it.
 - **Signed addresses**: with the key of a library that uses embed view token authentication, every address of the player is signed on the server and expires.
 - **Code next to the player**: HTML for the end of the head and of the body of a page of the site that holds the player, for analytics or scripts that talk to the player.
 
 ## Installation
 
-**Requirements:** Moodle 4.5 to 5.2 and PHP 8.1 or newer, with [Smart URL](https://github.com/didactika/moodle-mod_smarturl) `1.0.0-m405` or later installed first.
+**Requirements:** Moodle 4.5 to 5.2 and PHP 8.1 or newer, with [Smart URL](https://github.com/didactika/moodle-mod_smarturl) `1.0.1-m405` or later installed first.
 
 **From a release:** download the release ZIP of this line (`-m405`), open **Site administration → Plugins → Install plugins**, upload the package and follow the prompts. Moodle places it in `mod/smarturl/media/player/bunny`, or `public/mod/smarturl/media/player/bunny` from Moodle 5.1 on.
 
@@ -94,7 +94,8 @@ With the viewer layout **Automatic** or **Embedded**, the video plays inside the
 | | Use the automatic captions | `captions=<language>-auto` | No |
 | | Language of the player | `lang`: a language, or the one of the person viewing | As the library says |
 | | Native playback | `nativeHls`: `off`, `auto` or `safari` | As the library says |
-| Video libraries | Pull zones of the libraries | `<host> = <library id>`, one per line | None |
+| Video libraries | Find the pull zones | Asks the player of a video for the pull zone of its library | Yes |
+| | Pull zones of the libraries | `<host> = <library id>`, one per line | None |
 | | Token authentication key | Signs `token` and `expires` | None |
 | | Validity of a signed address | `expires` | 1 hour |
 | Page of the player | Code at the end of the head | HTML of the page of the player | None |
@@ -105,6 +106,13 @@ With the viewer layout **Automatic** or **Embedded**, the video plays inside the
 
 ### Pull zones
 
+The cover of a video is `https://<pull zone>/<video>/thumbnail.jpg`, and the pull zone of its library cannot be told from its link. With **Find the pull zones** on, the site asks the Bunny Stream player of the first video of a library it shows, reads the pull zone from the thumbnail that page names, and keeps it in the cache of Moodle (`smarturlplayer_bunny/pullzones`): one request per library, of three seconds at most. A library whose pull zone cannot be found has no cover, and is looked for again a day later.
+
+**Pull zones of the libraries** is only needed for:
+
+- links to the files of a video on the CDN of its library, such as `https://<pull zone>/<video>/play_720p.mp4`: they name the pull zone but not the library, which the player needs;
+- libraries whose player cannot be read without a token, so their pull zone cannot be found.
+
 Each line names the pull zone of a library and its id:
 
 ```text
@@ -112,7 +120,10 @@ vz-0a1b2c3d-4e5.b-cdn.net = 100001
 vz-9f8e7d6c-5b4.b-cdn.net = 100002
 ```
 
-A link to a file of a video on that host then plays in the Bunny Stream player, and every video of the library, whatever its link, shows `https://<pull zone>/<video>/thumbnail.jpg` as its cover. The pull zone of a library is under **Stream → the library → API** in Bunny.
+A library listed there is never looked for. Under the field, the settings page lists the pull zones the site found and keeps in its cache, as lines ready to be copied into it, so one can be kept when the caches are purged. The pull zone of a library is under **Stream → the library → API** in Bunny.
+
+> [!NOTE]
+> Bunny can refuse the files of a library that are not asked for from a page, such as a thumbnail opened in the address bar of the browser (403). Inside Moodle the cover tells Bunny the site that shows it and loads. If the library only allows some domains, add the one of Moodle.
 
 ### Token authentication
 
@@ -171,7 +182,8 @@ Pull requests to `main` and `MOODLE_*_STABLE` run `moodle-plugin-ci` against eve
 |---|---|
 | A Bunny link shows as a plain link | The link is not one of the [forms recognised](#usage), the extension is disabled under **Extensions**, or the link is to a pull zone that is not listed in **Pull zones of the libraries**. |
 | The player answers 403 | The library uses token authentication and the key is missing or wrong, or the page was open longer than **Validity of a signed address**: reload it. |
-| The cover is empty | The pull zone of the library is not listed, or the cover source of the activity is not **Automatic** or **Provider image**. |
+| The cover is empty | The pull zone of the library could not be found (the site cannot reach Bunny, or the library asks for a token) and is not listed, or the cover source of the activity is not **Automatic** or **Provider image**. |
+| The cover answers 403 when it is opened on its own | Bunny refuses files not asked for from a page; inside Moodle it loads. If the library only allows some domains, add the one of Moodle. |
 | The video does not start on its own | The browser blocked autoplay with sound. Set **Start muted** to yes. |
 | The captions do not turn on | The video has no captions in that language, or **Use the automatic captions** is on and Bunny has not generated them. |
 | The player shows the login page or an error | The page of the player is in use and the session of the person ended or changed. Reload the activity. |
