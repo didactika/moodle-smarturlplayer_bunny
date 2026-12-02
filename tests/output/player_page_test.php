@@ -17,6 +17,7 @@
 namespace smarturlplayer_bunny\output;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(player_page::class)]
 /**
@@ -76,6 +77,7 @@ final class player_page_test extends \advanced_testcase {
      * @dataProvider wrong_session_keys
      * @param string $sesskey The session key the request carries.
      */
+    #[DataProvider('wrong_session_keys')]
     public function test_needs_the_session_key(string $sesskey): void {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidsesskey', 'error'));
@@ -100,6 +102,7 @@ final class player_page_test extends \advanced_testcase {
      * @dataProvider other_addresses
      * @param string $src The address the request names.
      */
+    #[DataProvider('other_addresses')]
     public function test_holds_only_bunny_players(string $src): void {
         $this->expectException(\moodle_exception::class);
         $this->expectExceptionMessage(get_string('invalidurl', 'error'));

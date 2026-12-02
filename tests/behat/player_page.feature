@@ -1,4 +1,4 @@
-@mod @mod_smarturl @smarturlplayer_bunny
+@mod @mod_smarturl @smarturlplayer_bunny @javascript
 Feature: The page of the Bunny Stream player
   In order to run code of the site next to the Bunny Stream player
   As an administrator
