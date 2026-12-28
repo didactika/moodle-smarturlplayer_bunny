@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.1-m503]
+
+- The version number is one day after the one of the Moodle 4.5 line, which had the same: a site that moves to Moodle 5.3 updates the plugin.
+
 ## [1.0.0-m503]
 
 - The cover of every video of a library comes without naming its pull zone: the site asks the Bunny Stream player of a video for it once and keeps it in the cache of Moodle, a library whose pull zone is not found is looked for again a day later, and **Find the pull zones** turns it off. The settings page lists the pull zones found, ready to be copied into the field, which tidies its lines before saving them. The pull zones of the libraries are only needed for links to the files of a video on its CDN and for libraries whose player asks for a token.
