@@ -1,0 +1,37 @@
+{
+  "name": "library-settings",
+  "session": {
+    "username": "bnadmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/admin/settings.php?section=modsmarturl_smarturlplayer_bunny&lang={lang}",
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#admin-discoverpullzones",
+    "#admin-pullzones",
+    "#admin-tokenkey",
+    "#admin-tokenlifetime"
+  ],
+  "padding": {
+    "top": 0,
+    "right": 16,
+    "bottom": 16,
+    "left": 16
+  },
+  "callouts": [
+    {
+      "selector": "#id_s_smarturlplayer_bunny_discoverpullzones",
+      "side": "left"
+    },
+    {
+      "selector": "#id_s_smarturlplayer_bunny_pullzones",
+      "side": "left"
+    },
+    {
+      "selector": "#admin-tokenkey [data-passwordunmask=wrapper]",
+      "side": "left"
+    }
+  ]
+}

@@ -23,7 +23,7 @@ Bunny Stream player (**smarturlplayer_bunny**) is a player extension of [Smart U
 - **The start time of the link is kept**: `t=90`, `t=1m30s` or `t=00:01:30`.
 - **Every option of the player, once for the site**: each playback option is left to the settings of the video library in Bunny, or set to yes or no for every video.
 - **Captions and language**: the captions the player turns on at the start and the language of its menus, fixed or the one of the person viewing.
-- **Thumbnails**: every video shows its thumbnail as the cover of the activity. The site finds the pull zone of each library once, from the Bunny Stream player, and keeps it.
+- **Thumbnails**: the `thumbnail.jpg` of the video on the pull zone of its library is the cover of the activity; a video whose thumbnail Bunny keeps under another name shows a broken cover. The site finds the pull zone of each library once, from the Bunny Stream player, and keeps it.
 - **Signed addresses**: with the key of a library that uses embed view token authentication, every address of the player is signed on the server and expires.
 - **Code next to the player**: HTML for the end of the head and of the body of a page of the site that holds the player, for analytics or scripts that talk to the player.
 
@@ -67,11 +67,11 @@ Create a Smart URL and paste a Bunny Stream link as its **Link**. The player rec
 
 `<library>` is the id of the video library and `<video>` the id of the video, both shown by Bunny under **Stream → the library → the video**. Whatever the link, the activity plays the video at the player address and with the options of the site; only the start time (`t`) of the link is kept.
 
-With the viewer layout **Automatic** or **Embedded**, the video plays inside the activity like a YouTube one. When the pull zone of its library is named, the thumbnail of the video is the cover of the activity for the cover sources **Automatic** and **Provider image**. Links that are not Bunny videos go to the other players of Smart URL, as before.
+With the viewer layout **Automatic** or **Embedded**, the video plays inside the activity like a YouTube one. When the pull zone of its library is named, the `thumbnail.jpg` of the video is the cover of the activity for the cover sources **Automatic** and **Provider image**. Links that are not Bunny videos go to the other players of Smart URL, as before.
 
 ## Configuration
 
-**Site administration → Plugins → Activity modules → Smart URL → Bunny Stream player** (`/admin/settings.php?section=modsmarturl_smarturlplayer_bunny`). The settings come in five sections. Every playback option starts as **As the video library says**, which leaves it to the player settings of the library in Bunny.
+**Site administration → Plugins → Activity modules → Smart URL → Extensions**, then the settings button of **Bunny Stream player** (`/admin/settings.php?section=modsmarturl_smarturlplayer_bunny`). The settings come in five sections. Every playback option starts as **As the video library says**, which leaves it to the player settings of the library in Bunny.
 
 | Section | Setting | Player parameter | Default |
 |---|---|---|---|

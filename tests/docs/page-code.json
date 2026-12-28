@@ -1,0 +1,38 @@
+{
+  "name": "page-code",
+  "session": {
+    "username": "bnadmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/admin/settings.php?section=modsmarturl_smarturlplayer_bunny&lang={lang}",
+  "actions": [
+    {
+      "action": "fill",
+      "selector": "#id_s_smarturlplayer_bunny_bodycode",
+      "value": "<script src=\"https://assets.mediadelivery.net/playerjs/playerjs-latest.min.js\"></script>"
+    }
+  ],
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#admin-headcode",
+    "#admin-bodycode"
+  ],
+  "padding": {
+    "top": 0,
+    "right": 16,
+    "bottom": 16,
+    "left": 16
+  },
+  "callouts": [
+    {
+      "selector": "#id_s_smarturlplayer_bunny_headcode",
+      "side": "left"
+    },
+    {
+      "selector": "#id_s_smarturlplayer_bunny_bodycode",
+      "side": "left"
+    }
+  ]
+}
