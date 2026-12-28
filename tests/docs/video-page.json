@@ -1,0 +1,37 @@
+{
+  "name": "video-page",
+  "session": {
+    "username": "bnstudent",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/course/view.php?name=BN-FILM&lang={lang}",
+  "actions": [
+    {
+      "action": "click",
+      "selector": "#region-main a.aalink:has-text(\"Studio meeting\")"
+    },
+    {
+      "action": "waitFor",
+      "selector": "[data-region=player] iframe"
+    },
+    {
+      "action": "pause",
+      "ms": 3000
+    },
+    {
+      "action": "click",
+      "selector": "[data-region=player] iframe >> internal:control=enter-frame >> video"
+    },
+    {
+      "action": "pause",
+      "ms": 1000
+    }
+  ],
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#page-header",
+    "[data-region=player]"
+  ]
+}

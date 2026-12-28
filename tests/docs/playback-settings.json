@@ -1,0 +1,43 @@
+{
+  "name": "playback-settings",
+  "session": {
+    "username": "bnadmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/admin/settings.php?section=modsmarturl_smarturlplayer_bunny&lang={lang}",
+  "actions": [
+    {
+      "action": "select",
+      "selector": "#id_s_smarturlplayer_bunny_autoplay",
+      "value": "on"
+    },
+    {
+      "action": "select",
+      "selector": "#id_s_smarturlplayer_bunny_muted",
+      "value": "on"
+    }
+  ],
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#admin-autoplay",
+    "#admin-muted"
+  ],
+  "padding": {
+    "top": 0,
+    "right": 16,
+    "bottom": 16,
+    "left": 16
+  },
+  "callouts": [
+    {
+      "selector": "#id_s_smarturlplayer_bunny_autoplay",
+      "side": "left"
+    },
+    {
+      "selector": "#id_s_smarturlplayer_bunny_muted",
+      "side": "left"
+    }
+  ]
+}

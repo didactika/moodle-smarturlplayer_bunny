@@ -1,0 +1,24 @@
+{
+  "name": "extensions",
+  "session": {
+    "username": "bnadmin",
+    "passwordEnv": "DOCS_PASSWORD"
+  },
+  "path": "/mod/smarturl/plugins.php?lang={lang}",
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#page-header",
+    "#region-main"
+  ],
+  "callouts": [
+    {
+      "selector": "#smu-extension-smarturlplayer_bunny"
+    },
+    {
+      "selector": "#region-main a[href*=\"smarturlplayer_bunny\"]",
+      "side": "right"
+    }
+  ]
+}

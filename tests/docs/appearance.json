@@ -1,0 +1,69 @@
+{
+  "name": "appearance",
+  "path": "/course/view.php?name=BN-FILM&lang={lang}",
+  "actions": [
+    {
+      "action": "waitForIdle"
+    },
+    {
+      "action": "click",
+      "selector": "input[name=setmode]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "body.editing"
+    },
+    {
+      "action": "waitForIdle"
+    },
+    {
+      "action": "click",
+      "selector": "#section-1 [data-action=open-chooser] >> visible=true >> nth=-1"
+    },
+    {
+      "action": "click",
+      "selector": ".modal.show [data-internal=smarturl] a[data-action=add-chooser-option] >> visible=true"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#id_externalurl"
+    },
+    {
+      "action": "dismissTours"
+    },
+    {
+      "action": "click",
+      "selector": "a[aria-controls=id_appearancehdrcontainer]"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#id_smu_poster"
+    },
+    {
+      "action": "waitForIdle"
+    }
+  ],
+  "hide": [
+    "[data-region=footer-container-popover]"
+  ],
+  "crop": [
+    "#fitem_id_smu_viewer",
+    "#fitem_id_smu_poster"
+  ],
+  "padding": {
+    "top": 48,
+    "right": 16,
+    "bottom": 16,
+    "left": 16
+  },
+  "callouts": [
+    {
+      "selector": "#id_smu_viewer",
+      "side": "left"
+    },
+    {
+      "selector": "#id_smu_poster",
+      "side": "left"
+    }
+  ]
+}
