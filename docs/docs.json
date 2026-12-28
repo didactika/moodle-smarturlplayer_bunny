@@ -1,0 +1,29 @@
+{
+  "kind": "plugin",
+  "slug": "smarturlplayer-bunny",
+  "title": {
+    "en": "Bunny Stream player",
+    "es": "Reproductor de Bunny Stream"
+  },
+  "summary": {
+    "en": "Play the Bunny Stream links of Smart URL in the Bunny Stream player, set up once for every video.",
+    "es": "Reproduzca los enlaces de Bunny Stream de Smart URL en el reproductor de Bunny Stream, configurado una sola vez para todos los vídeos."
+  },
+  "directory": {
+    "published": false,
+    "url": null
+  },
+  "standard": {
+    "actors": [
+      "teachers",
+      "administrators",
+      "developers"
+    ],
+    "brand": "didactika",
+    "languages": [
+      "en",
+      "es"
+    ],
+    "base": "origin/MOODLE_405_STABLE"
+  }
+}
