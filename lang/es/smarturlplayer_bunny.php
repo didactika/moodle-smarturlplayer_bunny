@@ -92,6 +92,6 @@ $string['showheatmap_desc'] = 'Muestra sobre la barra de progreso qué partes de
 $string['showspeed'] = 'Control de velocidad';
 $string['showspeed_desc'] = 'Muestra el control para cambiar la velocidad de reproducción.';
 $string['tokenkey'] = 'Clave de autenticación por token';
-$string['tokenkey_desc'] = 'La clave de la autenticación por token de la vista embebida de la biblioteca de vídeo (en Bunny: Stream > la biblioteca > Security). Si se indica, cada dirección del reproductor va firmada y caduca; déjela vacía si la biblioteca no usa autenticación por token.';
+$string['tokenkey_desc'] = 'La clave de la autenticación por token de la vista embebida de la biblioteca de vídeo (en Bunny: Stream > la biblioteca > Security). Si se indica, cada dirección del reproductor va firmada y caduca; déjala vacía si la biblioteca no usa autenticación por token.';
 $string['tokenlifetime'] = 'Validez de una dirección firmada';
 $string['tokenlifetime_desc'] = 'Cuánto tiempo se puede abrir una dirección firmada del reproductor después de mostrar la página.';
