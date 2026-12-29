@@ -3,6 +3,7 @@
 ## [1.0.1-m503]
 
 - The version number is one day after the one of the Moodle 4.5 line, which had the same: a site that moves to Moodle 5.3 updates the plugin.
+- The Spanish interface addresses the person as *usted* everywhere; some texts used *tú*.
 
 ## [1.0.0-m503]
 

@@ -43,7 +43,7 @@ $string['disableairplay_desc'] = 'Oculta el botón que envía el vídeo a un App
 $string['disableiosplayer'] = 'Mantener el reproductor en iPhone';
 $string['disableiosplayer_desc'] = 'En un iPhone el vídeo se reproduce en este reproductor en lugar del de iOS, también a pantalla completa.';
 $string['discoverpullzones'] = 'Encontrar las pull zones';
-$string['discoverpullzones_desc'] = 'Para una biblioteca que no esté en la lista de abajo, el sitio pregunta una vez al reproductor de Bunny Stream de uno de sus vídeos por la pull zone de la biblioteca y la guarda, para que sus vídeos muestren su miniatura. Desactívalo si el sitio no puede llegar a Bunny.';
+$string['discoverpullzones_desc'] = 'Para una biblioteca que no esté en la lista de abajo, el sitio pregunta una vez al reproductor de Bunny Stream de uno de sus vídeos por la pull zone de la biblioteca y la guarda, para que sus vídeos muestren su miniatura. Desactívelo si el sitio no puede llegar a Bunny.';
 $string['headcode'] = 'Código al final del head';
 $string['headcode_desc'] = 'HTML que se añade justo antes del final del head de la página que contiene el reproductor, por ejemplo estilos o un script.';
 $string['interfacelanguage'] = 'Idioma del reproductor';
@@ -81,7 +81,7 @@ $string['preload_desc'] = 'El reproductor empieza a descargar el vídeo enseguid
 $string['privacy:metadata'] = 'Esta extensión no almacena datos personales. El reproductor lo sirve Bunny Stream.';
 $string['pullzones'] = 'Zonas de distribución de las bibliotecas';
 $string['pullzones_desc'] = 'Una línea por biblioteca de vídeo, <code>host = id de la biblioteca</code>, por ejemplo <code>vz-0a1b2c3d-4e5.b-cdn.net = 100001</code>. Es necesaria para que los enlaces a los ficheros de un vídeo de ese host (playlist.m3u8, play_720p.mp4) se reproduzcan en el reproductor de Bunny Stream; también da las miniaturas de una biblioteca cuya pull zone no se puede encontrar, por ejemplo una con autenticación por token. Una biblioteca de esta lista no se busca.';
-$string['pullzonesfound'] = 'Encontradas por el sitio y guardadas en su caché, que se vacía al purgar las cachés. Copia una línea al campo para conservarla:';
+$string['pullzonesfound'] = 'Encontradas por el sitio y guardadas en su caché, que se vacía al purgar las cachés. Copie una línea al campo para conservarla:';
 $string['pullzonesinvalid'] = 'La línea {$a->line} no indica una pull zone y su biblioteca como <code>host = id de la biblioteca</code>: {$a->text}';
 $string['rememberposition'] = 'Recordar la posición';
 $string['rememberposition_desc'] = 'El vídeo continúa donde la persona lo dejó.';
@@ -92,6 +92,6 @@ $string['showheatmap_desc'] = 'Muestra sobre la barra de progreso qué partes de
 $string['showspeed'] = 'Control de velocidad';
 $string['showspeed_desc'] = 'Muestra el control para cambiar la velocidad de reproducción.';
 $string['tokenkey'] = 'Clave de autenticación por token';
-$string['tokenkey_desc'] = 'La clave de la autenticación por token de la vista embebida de la biblioteca de vídeo (en Bunny: Stream > la biblioteca > Security). Si se indica, cada dirección del reproductor va firmada y caduca; déjala vacía si la biblioteca no usa autenticación por token.';
+$string['tokenkey_desc'] = 'La clave de la autenticación por token de la vista embebida de la biblioteca de vídeo (en Bunny: Stream > la biblioteca > Security). Si se indica, cada dirección del reproductor va firmada y caduca; déjela vacía si la biblioteca no usa autenticación por token.';
 $string['tokenlifetime'] = 'Validez de una dirección firmada';
 $string['tokenlifetime_desc'] = 'Cuánto tiempo se puede abrir una dirección firmada del reproductor después de mostrar la página.';
